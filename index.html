@@ -432,6 +432,7 @@
   .heat-crumb .crumb.cur{ color:#F3F4F6; font-weight:600; }
   .heat-crumb .crumb-sep{ color:#5B636E; }
   .heat-breadth{ margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .heat-breadth span + span{ margin-left:clamp(10px,2.6vw,22px); }
   .heat-tip{ position:absolute; z-index:7; pointer-events:none; min-width:170px;
     background:rgba(13,17,24,0.94); border:1px solid var(--line); border-radius:6px;
     padding:7px 9px; font-size:11.5px; line-height:1.55; color:#D1D5DB;
@@ -3072,8 +3073,7 @@
   function renderHeatBar(){
     var crumb = document.getElementById('heatCrumb');
     if(crumb){
-      var root = state.view === 'cn' ? '国内' : '美股';
-      var parts = [root].concat(heatFocus);
+      var parts = heatFocus.slice(); /* 不再显示美股/国内根字样 */
       crumb.innerHTML = parts.map(function(p, i){
         return '<button type="button" class="crumb' + (i === parts.length - 1 ? ' cur' : '') +
           '" data-depth="' + i + '">' + escHtml(p) + '</button>';
@@ -3082,11 +3082,15 @@
     var br = document.getElementById('heatBreadth');
     if(br && heatData){
       var b = heatData.breadth;
-      br.textContent = '涨 ' + b.up + ' · 跌 ' + b.dn + ' · 平 ' + b.flat +
-        (isMobile() ? '' : (b.na ? ' · 暂无 ' + b.na : '')) +
-        (isMobile() ? '' : (state.view === 'cn' && b.amount ? ' · ' + (heatPeriod === '1D' ? '成交额 ' : '当日成交额 ') + (b.amount >= 10000
-          ? (b.amount / 10000).toFixed(2) + '万亿' : Math.round(b.amount) + '亿')
-          : ' · 总市值 ' + fmtMc(b.mcap)));
+      var segs = ['涨 ' + b.up, '跌 ' + b.dn, '平 ' + b.flat];
+      if(!isMobile()){
+        if(b.na) segs.push('暂无 ' + b.na);
+        segs.push(state.view === 'cn' && b.amount
+          ? (heatPeriod === '1D' ? '成交额 ' : '当日成交额 ') + (b.amount >= 10000
+            ? (b.amount / 10000).toFixed(2) + '万亿' : Math.round(b.amount) + '亿')
+          : '总市值 ' + fmtMc(b.mcap));
+      }
+      br.innerHTML = segs.map(function(t){ return '<span>' + t + '</span>'; }).join('');
     }
   }
   /* ---------- Squarified Treemap（纯线性市值） ---------- */
