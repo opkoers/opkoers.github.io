@@ -179,6 +179,8 @@
   }
   label.chk input{ accent-color:var(--amber-soft); width:14px; height:14px; margin:0; cursor:pointer; }
   label.chk.on{ color:var(--text); border-color:rgba(255,255,255,0.14); }
+  label.chk.toggle{ color:#8B949E; }
+  label.chk.toggle.on{ color:#F59E0B; border-color:rgba(245,158,11,0.55); }
   label.chk .swatch{ width:14px; height:2px; border-radius:1px; display:inline-block; }
   .switch-wrap{ margin-left:auto; }
   label.chk.toggle input{ accent-color:var(--amber-soft); }
@@ -366,7 +368,6 @@
       color:var(--amber); border-bottom-color:var(--amber); background:transparent; box-shadow:none; font-weight:600;
     }
     label.chk{ min-height:27px; border-color:rgba(255,255,255,0.06); }
-    label.chk.toggle::before{ content:""; width:7px; height:7px; border-radius:50%; background:#F59E0B; flex:none; }
     .grid > section.panel .chart-wrap{ min-height:clamp(250px,72vw,305px); }
     .grid > section.panel .chart-wrap #chart{ height:clamp(250px,72vw,305px) !important; min-height:clamp(250px,72vw,305px); }
     .heat-crumb .crumb{ padding:2px 2px; }
@@ -592,7 +593,7 @@
           <label class="chk"><input type="checkbox" id="ma200"><span class="swatch" style="background:#8B949E"></span>MA200</label>
         </div>
         <div class="checks switch-wrap">
-          <label class="chk toggle on"><input type="checkbox" id="evToggle" checked>异动</label>
+          <label class="chk toggle on"><input type="checkbox" id="evToggle" checked>Alert</label>
         </div>
       </div>
 
