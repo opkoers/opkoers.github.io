@@ -152,7 +152,7 @@
   .chart-title h1{ font-size:17px; margin:0; font-weight:500; display:flex; align-items:baseline; gap:4px; flex-wrap:wrap; }
   .chart-title h1 .code{ font-size:12px; color:var(--muted); font-family:var(--mono); font-weight:400; }
   .chart-title .sub{ color:var(--muted); font-size:12px; margin-top:2px; display:flex; align-items:baseline; gap:4px; }
-  .chart-title .sub .big{ font-size:15px; color:var(--text); font-weight:600; letter-spacing:-0.2px; }
+  .chart-title .sub .big{ font-size:30px; line-height:1.1; color:var(--text); font-weight:600; letter-spacing:-0.2px; }
   .chart-title .src-line{ font-size:11px; color:var(--muted); margin-top:3px; font-family:var(--mono); letter-spacing:-0.2px; min-height:14px; }
   .ext-link{ color:var(--muted); display:inline-flex; align-items:center; margin-left:1px; text-decoration:none; }
   .ext-link:hover{ color:var(--amber); }
@@ -163,22 +163,22 @@
     padding:9px 16px; border-bottom:1px solid rgba(255,255,255,0.08);
     background:#111318;
   }
-  .seg{ display:flex; border:1px solid rgba(255,255,255,0.08); border-radius:4px; overflow:hidden; }
+  .seg{ display:flex; gap:2px; border:0; background:transparent; }
   .seg button{
     appearance:none; border:0; background:transparent; color:var(--muted);
-    font-family:var(--mono); font-size:12px; padding:0 12px; min-height:32px; cursor:pointer;
+    font-family:var(--mono); font-size:12px; padding:0 10px; min-height:30px; cursor:pointer;
+    border-bottom:2px solid transparent; border-radius:0;
   }
-  .seg button + button{ border-left:1px solid rgba(255,255,255,0.08); }
-  .seg button.active{ background:transparent; color:#F3F4F6; font-weight:500; box-shadow:none; }
+  .seg button.active{ background:transparent; color:var(--amber); font-weight:600; box-shadow:none; border-bottom-color:var(--amber); }
   .checks{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .checks .lbl{ font-size:12px; color:var(--muted); margin-right:2px; }
   label.chk{
     display:inline-flex; align-items:center; gap:6px; cursor:pointer;
-    border:1px solid rgba(255,255,255,0.08); border-radius:4px; padding:0 10px; min-height:32px;
+    border:1px solid rgba(255,255,255,0.08); border-radius:999px; padding:0 12px; min-height:28px;
     font-size:12px; color:var(--muted); user-select:none; background:transparent;
   }
-  label.chk input{ accent-color:var(--amber-soft); width:14px; height:14px; margin:0; cursor:pointer; }
-  label.chk.on{ color:var(--text); border-color:rgba(255,255,255,0.14); }
+  label.chk input{ display:none; }
+  label.chk.on{ color:var(--text); border-color:rgba(255,255,255,0.22); background:rgba(255,255,255,0.05); }
   label.chk.toggle{ color:#8B949E; }
   label.chk.toggle.on{ color:#F59E0B; border-color:rgba(245,158,11,0.55); }
   label.chk .swatch{ width:14px; height:2px; border-radius:1px; display:inline-block; }
@@ -224,7 +224,7 @@
   .stat{ padding:11px 16px 12px; }
   .stat + .stat{ border-left:1px solid var(--line); }
   .stat .s-lbl{ font-size:11px; color:var(--muted); letter-spacing:.1em; }
-  .stat .s-val{ font-size:16px; font-weight:600; margin-top:3px; }
+  .stat .s-val{ font-size:16px; font-weight:600; margin-top:3px; white-space:nowrap; }
   .stat .s-val small{ font-size:12px; color:var(--muted); font-weight:400; }
 
   /* ── 右侧列表 ─────────────────────── */
@@ -395,16 +395,16 @@
 
   /* ── 通用胶囊分段 ── */
   .pill-seg{
-    display:flex; border:1px solid var(--line); border-radius:999px;
-    background:var(--panel-2); padding:2px; gap:2px; flex:none;
+    display:flex; border:0; background:transparent; padding:0; gap:2px; flex:none;
   }
   .pill-seg button{
     appearance:none; border:0; background:transparent; color:var(--muted);
-    font-family:var(--sans); font-size:12.5px; font-weight:500; letter-spacing:-0.2px;
-    padding:0 13px; min-height:29px; border-radius:999px; cursor:pointer;
-    transition:background-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease); white-space:nowrap;
+    font-family:var(--mono); font-size:12.5px; font-weight:500; letter-spacing:-0.2px;
+    padding:0 10px; min-height:30px; border-radius:0; cursor:pointer;
+    border-bottom:2px solid transparent;
+    transition:color .18s var(--ease), border-color .18s var(--ease); white-space:nowrap;
   }
-  .pill-seg button.active{ background:#1A2029; color:var(--amber); box-shadow:inset 0 1px 0 rgba(255,255,255,0.05); }
+  .pill-seg button.active{ background:transparent; color:var(--amber); font-weight:600; box-shadow:none; border-bottom-color:var(--amber); }
   .pill-seg button:focus-visible{ outline:2px solid var(--sky); outline-offset:-2px; }
 
   .view-loading{ color:var(--muted); font-size:13px; padding:36px 0; text-align:center; grid-column:1 / -1; }
@@ -432,7 +432,7 @@
   .heat-crumb .crumb:hover{ color:var(--amber); }
   .heat-crumb .crumb.cur{ color:#F3F4F6; font-weight:600; }
   .heat-crumb .crumb-sep{ color:#5B636E; }
-  .heat-breadth{ margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .heat-breadth{ margin-left:auto; color:var(--muted); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
   .heat-breadth span + span{ margin-left:clamp(10px,2.6vw,22px); }
   .heat-tip{ position:absolute; z-index:7; pointer-events:none; min-width:170px;
     background:rgba(13,17,24,0.94); border:1px solid var(--line); border-radius:6px;
@@ -3243,7 +3243,7 @@
       shadeRect(ctx, x + 1, y + 1, w - 2, h - 2);
       ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 2;
       ctx.strokeRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2));
-      var fs = fitFont(ctx, g.name, w - 14, isMobile() ? Math.min(17, Math.max(11, Math.sqrt(w * h) / 14)) : (w >= 220 && h >= 120 ? 21 : 16), '600', 11);
+      var fs = fitFont(ctx, g.name, w - 14, isMobile() ? Math.min(17, Math.max(11, Math.sqrt(w * h) / 14)) : Math.min(21, Math.max(12, Math.sqrt(w * h) / 9)), '600', 11);
       if(fs){
         var lines = [{ text: g.name, fs: fs, font: '600 ' + fs + 'px ' + HEAT_FONT, color: '#F3F4F6' }];
         if(h >= 64 && w >= 90){
@@ -3275,7 +3275,7 @@
         ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1;
         ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
         if(w >= 44 && h >= 26){
-          var fs = fitFont(ctx, sg.name, w - 10, isMobile() ? Math.min(13.5, Math.max(10.5, Math.sqrt(w * h) / 16)) : (w >= 150 && h >= 80 ? 15 : 12), '600', 10);
+          var fs = fitFont(ctx, sg.name, w - 10, isMobile() ? Math.min(13.5, Math.max(10.5, Math.sqrt(w * h) / 16)) : Math.min(15, Math.max(10.5, Math.sqrt(w * h) / 11)), '600', 10);
           if(fs){
             var lines = [{ text: sg.name, fs: fs, font: '600 ' + fs + 'px ' + HEAT_FONT, color: '#F3F4F6' }];
             if(h >= 48 && w >= 64 && sg.pct != null){
