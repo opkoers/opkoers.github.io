@@ -318,6 +318,27 @@
     .side-list{ max-height:52vh; }
     #heatCanvas{ touch-action:none; }
     .row{ padding-top:10px; padding-bottom:10px; }
+    /* ── 手机端比例精修（2026-12-22）：周期归位日期行 / 指标胶囊单行 / 卡片收紧 ── */
+    .chart-head{ position:relative; }
+    .chart-title{ width:100%; }
+    .chart-title .src-line{ max-width:calc(100% - 196px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    #periodSeg{ position:absolute; right:12px; bottom:8px; }
+    #periodSeg button{ padding:0 7px; min-height:26px; font-size:11px; }
+    .controls{ flex-wrap:nowrap; gap:6px; padding:8px 10px; }
+    .controls .checks{ flex:3 1 0; flex-wrap:nowrap; gap:6px; min-width:0; }
+    .controls .switch-wrap{ flex:1 1 0; margin-left:0; min-width:0; }
+    label.chk{ flex:1 1 0; justify-content:center; gap:4px; padding:0 4px; min-height:28px; font-size:11.5px; border-radius:999px; white-space:nowrap; }
+    label.chk input{ display:none; }
+    label.chk.on{ background:rgba(255,255,255,0.06); }
+    .grid > section.panel .chart-wrap{ min-height:278px; }
+    .grid > section.panel .chart-wrap #chart{ height:278px !important; min-height:278px; }
+    .stat{ padding:7px 10px 8px; }
+    .stat .s-val{ font-size:14.5px; white-space:nowrap; letter-spacing:-0.2px; }
+    .anchor .a-chg span{ padding:1px 3px; }
+    .heat-bar{ gap:6px; }
+    .heat-bar .pill-seg button{ padding:0 7px; min-height:27px; font-size:11.5px; }
+    .heat-crumb{ min-width:0; overflow:hidden; }
+    .heat-breadth{ font-size:11px; flex:none; }
   }
 
   /* ── 模式切换胶囊（行情 / 版图） ── */
@@ -2541,8 +2562,8 @@
         }
       },
       grid: mobile ? [
-        { left: 6, right: 64, top: 18, height: '62%' },
-        { left: 6, right: 64, top: '76%', height: '14%' }
+        { left: 12, right: 12, top: 18, height: '62%' },
+        { left: 12, right: 12, top: '76%', height: '14%' }
       ] : [
         { left: 52, right: 64, top: 26, height: '62%' },
         { left: 52, right: 64, top: '76%', height: '14%' }
@@ -2559,7 +2580,7 @@
           type: 'category', data: dates, gridIndex: 1, boundaryGap: true,
           axisLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } },
           axisTick: { show: false },
-          axisLabel: { color: '#8B949E', fontSize: 10.5, margin: 10, fontFamily: 'ui-monospace, Menlo, monospace' },
+          axisLabel: { color: '#8B949E', fontSize: 10.5, margin: 10, fontFamily: 'ui-monospace, Menlo, monospace', hideOverlap: true, showMinLabel: true, showMaxLabel: true, alignMinLabel: 'left', alignMaxLabel: 'right' },
           splitLine: { show: false }
         }
       ],
@@ -2567,7 +2588,7 @@
         {
           type: 'value', gridIndex: 0, scale: true, position: 'right',
           axisLine: { show: false }, axisTick: { show: false },
-          axisLabel: { color: '#8B949E', fontSize: 10.5, fontFamily: 'ui-monospace, Menlo, monospace', formatter: function(v){ return mobile ? fmt(v, Math.abs(v) >= 1000 ? 0 : decimals(v)) : fmt(v); } },
+          axisLabel: { show: !mobile, color: '#8B949E', fontSize: 10.5, fontFamily: 'ui-monospace, Menlo, monospace', formatter: function(v){ return fmt(v); } },
           splitLine: { lineStyle: { color: 'rgba(255,255,255,0.04)', type: 'solid' } }
         },
         {
@@ -2742,6 +2763,14 @@
     syncPeriodUI();
     loadHeat();
   }
+  /* 手机端周期按钮归位更新日期行右侧；桌面端回 controls 首位（布局零改动） */
+  function placePeriodSeg(){
+    var seg = document.getElementById('periodSeg');
+    if(isMobile()){ document.querySelector('.chart-head').appendChild(seg); }
+    else { var c = document.querySelector('.controls'); c.insertBefore(seg, c.firstChild); }
+  }
+  placePeriodSeg();
+  window.addEventListener('resize', placePeriodSeg);
   document.getElementById('periodSeg').addEventListener('click', function(e){
     var btn = e.target.closest('button[data-p]');
     if(!btn) return;
@@ -3142,7 +3171,7 @@
     ctx.fillRect(x, y + h * 0.72, w, h * 0.28);
   }
   function fitFont(ctx, text, maxW, startFs, weight, minFs){
-    var fs = startFs;
+    var fs = isMobile() ? startFs * 0.92 : startFs;
     ctx.font = (weight || '500') + ' ' + fs + 'px ' + HEAT_FONT;
     while(fs > (minFs || 10) && ctx.measureText(text).width > maxW){
       fs -= 0.5;
