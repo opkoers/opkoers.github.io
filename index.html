@@ -339,6 +339,41 @@
     .heat-bar .pill-seg button{ padding:0 7px; min-height:27px; font-size:11.5px; }
     .heat-crumb{ min-width:0; overflow:hidden; }
     .heat-breadth{ font-size:11px; flex:none; }
+    /* ── 手机端字体统一与无框化（2026-12-22 第二轮）── */
+    :root{
+      --m-fs-hero:clamp(18px,5.0vw,22px);
+      --m-fs-num:clamp(15px,4.1vw,18px);
+      --m-fs-body:clamp(12px,3.2vw,13.5px);
+      --m-fs-meta:clamp(10.5px,2.7vw,11.5px);
+    }
+    .chart-title .sub .big{ font-size:var(--m-fs-hero); }
+    .anchor .a-close,.stat .s-val,.chart-title h1{ font-size:var(--m-fs-num); }
+    .view-switch button,.mode-switch button,.brand .zh,.anchor .a-name{ font-size:var(--m-fs-body); }
+    .anchor .a-code,.chart-title h1 .code,.chart-title .src-line,.meta,#updatedAt,
+    #periodSeg button,.heat-bar .pill-seg button,label.chk,.anchor .a-chg,.heat-breadth,.stat .s-lbl{
+      font-size:var(--m-fs-meta); font-variant-numeric:tabular-nums;
+    }
+    .chart-title .src-line{ margin-top:8px; }
+    #periodSeg{ bottom:6px; }
+    /* 1D–5Y 无框纯字 + 暖金下划线（两页统一） */
+    #periodSeg,.heat-bar .pill-seg{ border:0; background:transparent; padding:0; gap:1px; border-radius:0; overflow:visible; }
+    #periodSeg button,.heat-bar .pill-seg button{
+      border:0; background:transparent; border-radius:0; padding:0 6px; min-height:26px;
+      border-bottom:2px solid transparent; color:var(--muted); box-shadow:none;
+    }
+    #periodSeg button + button{ border-left:0; }
+    #periodSeg button.active,.heat-bar .pill-seg button.active{
+      color:var(--amber); border-bottom-color:var(--amber); background:transparent; box-shadow:none; font-weight:600;
+    }
+    label.chk{ min-height:27px; border-color:rgba(255,255,255,0.06); }
+    label.chk.toggle::before{ content:""; width:7px; height:7px; border-radius:50%; background:#F59E0B; flex:none; }
+    .grid > section.panel .chart-wrap{ min-height:clamp(250px,72vw,305px); }
+    .grid > section.panel .chart-wrap #chart{ height:clamp(250px,72vw,305px) !important; min-height:clamp(250px,72vw,305px); }
+    .heat-crumb .crumb{ padding:2px 2px; }
+  }
+  @media (max-width:360px){
+    #periodSeg button,.heat-bar .pill-seg button{ padding:0 5px; }
+    .heat-bar{ gap:5px; }
   }
 
   /* ── 模式切换胶囊（行情 / 版图） ── */
@@ -2580,7 +2615,7 @@
           type: 'category', data: dates, gridIndex: 1, boundaryGap: true,
           axisLine: { lineStyle: { color: 'rgba(255,255,255,0.06)' } },
           axisTick: { show: false },
-          axisLabel: { color: '#8B949E', fontSize: 10.5, margin: 10, fontFamily: 'ui-monospace, Menlo, monospace', hideOverlap: true, showMinLabel: true, showMaxLabel: true, alignMinLabel: 'left', alignMaxLabel: 'right' },
+          axisLabel: { color: '#8B949E', fontSize: mobile ? Math.max(10.5, Math.min(11.5, window.innerWidth * 0.027)) : 10.5, margin: 10, fontFamily: 'ui-monospace, Menlo, monospace', hideOverlap: true, showMinLabel: true, showMaxLabel: true, alignMinLabel: 'left', alignMaxLabel: 'right' },
           splitLine: { show: false }
         }
       ],
@@ -3048,10 +3083,10 @@
     if(br && heatData){
       var b = heatData.breadth;
       br.textContent = '涨 ' + b.up + ' · 跌 ' + b.dn + ' · 平 ' + b.flat +
-        (b.na ? ' · 暂无 ' + b.na : '') +
-        (state.view === 'cn' && b.amount ? ' · ' + (heatPeriod === '1D' ? '成交额 ' : '当日成交额 ') + (b.amount >= 10000
+        (isMobile() ? '' : (b.na ? ' · 暂无 ' + b.na : '')) +
+        (isMobile() ? '' : (state.view === 'cn' && b.amount ? ' · ' + (heatPeriod === '1D' ? '成交额 ' : '当日成交额 ') + (b.amount >= 10000
           ? (b.amount / 10000).toFixed(2) + '万亿' : Math.round(b.amount) + '亿')
-          : ' · 总市值 ' + fmtMc(b.mcap));
+          : ' · 总市值 ' + fmtMc(b.mcap)));
     }
   }
   /* ---------- Squarified Treemap（纯线性市值） ---------- */
@@ -3203,7 +3238,7 @@
       shadeRect(ctx, x + 1, y + 1, w - 2, h - 2);
       ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 2;
       ctx.strokeRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2));
-      var fs = fitFont(ctx, g.name, w - 14, w >= 220 && h >= 120 ? 21 : 16, '600', 11);
+      var fs = fitFont(ctx, g.name, w - 14, isMobile() ? Math.min(17, Math.max(11, Math.sqrt(w * h) / 14)) : (w >= 220 && h >= 120 ? 21 : 16), '600', 11);
       if(fs){
         var lines = [{ text: g.name, fs: fs, font: '600 ' + fs + 'px ' + HEAT_FONT, color: '#F3F4F6' }];
         if(h >= 64 && w >= 90){
@@ -3235,7 +3270,7 @@
         ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1;
         ctx.strokeRect(x + 0.5, y + 0.5, Math.max(0, w - 1), Math.max(0, h - 1));
         if(w >= 44 && h >= 26){
-          var fs = fitFont(ctx, sg.name, w - 10, w >= 150 && h >= 80 ? 15 : 12, '600', 10);
+          var fs = fitFont(ctx, sg.name, w - 10, isMobile() ? Math.min(13.5, Math.max(10.5, Math.sqrt(w * h) / 16)) : (w >= 150 && h >= 80 ? 15 : 12), '600', 10);
           if(fs){
             var lines = [{ text: sg.name, fs: fs, font: '600 ' + fs + 'px ' + HEAT_FONT, color: '#F3F4F6' }];
             if(h >= 48 && w >= 64 && sg.pct != null){
