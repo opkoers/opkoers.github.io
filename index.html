@@ -3076,7 +3076,7 @@
       var parts = heatFocus.slice(); /* 不再显示美股/国内根字样 */
       crumb.innerHTML = parts.map(function(p, i){
         return '<button type="button" class="crumb' + (i === parts.length - 1 ? ' cur' : '') +
-          '" data-depth="' + i + '">' + escHtml(p) + '</button>';
+          '" data-depth="' + (i + 1) + '">' + escHtml(p) + '</button>';
       }).join('<span class="crumb-sep">/</span>');
     }
     var br = document.getElementById('heatBreadth');
