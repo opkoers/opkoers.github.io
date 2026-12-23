@@ -475,6 +475,10 @@
     /* 撑满剩余视口：顶栏 48 + 周期栏 34 + 周期栏下边距 10 + 底部呼吸 14 = 106 */
     .heat-stage{ height:calc(100vh - 106px); height:calc(100dvh - 106px); min-height:340px; }
     .heat-pop{ width:340px; }
+    .heat-crumb{ min-width:0; flex:1 1 auto; }
+    .heat-crumb .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .heat-crumb .crumb[data-depth="0"]{ flex:none; }
+    .heat-crumb .crumb-sep{ flex:none; }
     .hp-chart{ height:180px; }
   }
 
@@ -3075,10 +3079,15 @@
     var crumb = document.getElementById('heatCrumb');
     if(crumb){
       var parts = heatFocus.slice(); /* 不再显示美股/国内根字样 */
-      crumb.innerHTML = parts.map(function(p, i){
-        return '<button type="button" class="crumb' + (i === parts.length - 1 ? ' cur' : '') +
-          '" data-depth="' + (i + 1) + '">' + escHtml(p) + '</button>';
-      }).join('<span class="crumb-sep">/</span>');
+      if(!parts.length){ crumb.innerHTML = ''; }
+      else {
+        var crumbs = ['<button type="button" class="crumb" data-depth="0">全部</button>'];
+        parts.forEach(function(p, i){
+          crumbs.push('<button type="button" class="crumb' + (i === parts.length - 1 ? ' cur' : '') +
+            '" data-depth="' + (i + 1) + '">' + escHtml(p) + '</button>');
+        });
+        crumb.innerHTML = crumbs.join('<span class="crumb-sep">/</span>');
+      }
     }
     var br = document.getElementById('heatBreadth');
     if(br && heatData){
@@ -3192,14 +3201,34 @@
     return ['macro','mid','leaf'][heatStage];
   }
   function syncHeatLevel(){ heatLevel = heatLevelFor(); }
+  var heatStepLockUntil = 0; /* 退级/回位冷却锁约220ms，防惯性余震连退 */
+  function heatNow(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
   function stepHeatStage(dir){
     if(heatStageAnim) return false;
-    var minStage = heatFocus.length >= 2 ? 2 : heatFocus.length === 1 ? 1 : 0;
-    var next = Math.max(minStage, Math.min(2, heatStage + dir));
-    if(next === heatStage) return false;
-    heatStageAnim = { from: heatStage, to: next,
-      start: (window.performance && performance.now) ? performance.now() : Date.now() };
-    heatStage = next;
+    var now = heatNow();
+    if(now < heatStepLockUntil) return false;
+    var from = heatStage, to = heatStage;
+    if(dir < 0){
+      if(heatFocus.length >= 2){ heatFocus = [heatFocus[0]]; to = 1; }
+      else if(heatFocus.length === 1){
+        if(heatStage >= 2) to = 1;
+        else { heatFocus = []; to = 0; }
+      } else {
+        if(heatStage <= 0) return false;
+        to = heatStage - 1;
+      }
+      closeHeatPop(); showHeatTip(null);
+      heatStage = to;
+      renderHeatBar();
+      computeLayout();
+    } else {
+      var minStage = heatFocus.length >= 2 ? 2 : heatFocus.length === 1 ? 1 : 0;
+      to = Math.max(minStage, Math.min(2, heatStage + dir));
+      if(to === heatStage) return false;
+      heatStage = to;
+    }
+    heatStageAnim = { from: from, to: to, start: now };
+    heatStepLockUntil = now + 220;
     drawHeat();
     return true;
   }
@@ -3623,7 +3652,7 @@
           var ratio = d / pinch.d;
           if(pinch.z <= 1.001 && !pinch.stepped && ratio > 1.18 && pinch.t < 2){
             pinch.stepped = stepHeatStage(1);
-          } else if(pinch.z <= 1.001 && !pinch.stepped && ratio < 0.85 && pinch.t > 0){
+          } else if(pinch.z <= 1.001 && !pinch.stepped && ratio < 0.85){
             pinch.stepped = stepHeatStage(-1);
           } else if(pinch.t >= 2 || pinch.z > 1.001) {
             zoomAt(pinch.cx, pinch.cy, pinch.z * ratio);
@@ -3666,8 +3695,10 @@
         if(heatStage < 2 && heatCam.z <= 1.001) stepHeatStage(1);
         else zoomAt(p.x, p.y, heatCam.z * 1.16);
       } else {
-        if(heatCam.z > 1.001) zoomAt(p.x, p.y, Math.max(1, heatCam.z / 1.16));
-        else stepHeatStage(-1);
+        if(heatCam.z > 1.001){
+          zoomAt(p.x, p.y, Math.max(1, heatCam.z / 1.16));
+          if(heatCam.z <= 1.001) heatStepLockUntil = heatNow() + 220;
+        } else stepHeatStage(-1);
       }
     }, { passive: false });
     document.addEventListener('keydown', function(e){
@@ -3682,7 +3713,10 @@
     if(crumb) crumb.addEventListener('click', function(e){
       var b = e.target.closest('button[data-depth]');
       if(!b) return;
-      setHeatFocus(heatFocus.slice(0, Number(b.dataset.depth)));
+      var depth = Number(b.dataset.depth);
+      if(depth === 0){ resetCam(); return; }
+      setHeatFocus(heatFocus.slice(0, depth));
+      if(depth === 1){ heatStage = 1; drawHeat(); }
     });
     document.getElementById('hpClose').addEventListener('click', closeHeatPop);
     document.getElementById('hpOpen').addEventListener('click', function(){
