@@ -82,7 +82,7 @@
 
   /* ── 顶栏 ─────────────────────────── */
   header.topbar{
-    position:sticky; top:0; z-index:50; height:48px;
+    position:sticky; top:0; z-index:50; height:55px;
     background:rgba(13,16,23,0.88);
     backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
     border-bottom:1px solid var(--line);
@@ -412,7 +412,7 @@
   /* ── 版图：自研无限画布 ── */
   .heat-bar{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
   .heat-stage{
-    position:relative; width:100%; height:calc(100vh - 215px); min-height:430px;
+    position:relative; width:100%; height:calc(100vh - 222px); min-height:430px;
     background:var(--panel-2); border:1px solid var(--line); border-radius:6px; overflow:hidden;
   }
   #heatCanvas{ position:absolute; inset:0; width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
@@ -473,7 +473,7 @@
   }
   @media (max-width:768px){
     /* 撑满剩余视口：顶栏 48 + 周期栏 34 + 周期栏下边距 10 + 底部呼吸 14 = 106 */
-    .heat-stage{ height:calc(100vh - 106px); height:calc(100dvh - 106px); min-height:340px; }
+    .heat-stage{ height:calc(100vh - 113px); height:calc(100dvh - 113px); min-height:340px; }
     .heat-pop{ width:340px; }
     /* 「全部」入口仅桌面端，手机端面包屑保持原样 */
     .heat-crumb .crumb[data-depth="0"], .heat-crumb .crumb[data-depth="0"] + .crumb-sep{ display:none; }
