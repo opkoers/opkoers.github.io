@@ -475,10 +475,8 @@
     /* 撑满剩余视口：顶栏 48 + 周期栏 34 + 周期栏下边距 10 + 底部呼吸 14 = 106 */
     .heat-stage{ height:calc(100vh - 106px); height:calc(100dvh - 106px); min-height:340px; }
     .heat-pop{ width:340px; }
-    .heat-crumb{ min-width:0; flex:1 1 auto; }
-    .heat-crumb .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .heat-crumb .crumb[data-depth="0"]{ flex:none; }
-    .heat-crumb .crumb-sep{ flex:none; }
+    /* 「全部」入口仅桌面端，手机端面包屑保持原样 */
+    .heat-crumb .crumb[data-depth="0"], .heat-crumb .crumb[data-depth="0"] + .crumb-sep{ display:none; }
     .hp-chart{ height:180px; }
   }
 
