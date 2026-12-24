@@ -1487,7 +1487,7 @@
       EVENTS[sym] = curated;
     });
   }
-  fetch('https://market-daily-9w6.pages.dev/anomaly_radar.json').then(function(r){
+  fetch('https://opkoers.pages.dev/anomaly_radar.json').then(function(r){
     if(!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }).then(function(j){
@@ -1513,10 +1513,10 @@
   function ensureABucket(code){
     var prefix = code.slice(0, 4);
     var manP = KLINE_A_MANIFEST ? Promise.resolve(KLINE_A_MANIFEST)
-      : fetchJSON('https://market-daily-9w6.pages.dev/data/kline_a/manifest.json').then(function(j){ KLINE_A_MANIFEST = j; return j; });
+      : fetchJSON('https://opkoers.pages.dev/data/kline_a/manifest.json').then(function(j){ KLINE_A_MANIFEST = j; return j; });
     return manP.then(function(man){
       if(!KLINE_A_SHARDS[prefix]){
-        KLINE_A_SHARDS[prefix] = fetch('https://market-daily-9w6.pages.dev/data/kline_a/' + prefix + '.b64')
+        KLINE_A_SHARDS[prefix] = fetch('https://opkoers.pages.dev/data/kline_a/' + prefix + '.b64')
           .then(function(r){
             if(!r.ok) throw new Error('shard ' + r.status);
             return r.text();
@@ -1554,7 +1554,7 @@
       PENDING[key] = bp;
       return bp;
     }
-    var p = fetchJSON('https://market-daily-9w6.pages.dev/assets/data/' + encodeURIComponent(key) + '.json').then(function(j){
+    var p = fetchJSON('https://opkoers.pages.dev/assets/data/' + encodeURIComponent(key) + '.json').then(function(j){
       FULL[key] = (j && j.data) ? j.data : [];
       delete PENDING[key];
       return FULL[key];
@@ -1838,7 +1838,7 @@
   function loadAList(){
     if(aLoading || ASTOCKS) return;
     aLoading = true;
-    fetchJSON('https://market-daily-9w6.pages.dev/data/market_list.json').then(function(j){
+    fetchJSON('https://opkoers.pages.dev/data/market_list.json').then(function(j){
       ASTOCKS = (j && j.stocks) ? j.stocks : [];
       AMAP = {};
       ASTOCKS.forEach(function(it){ AMAP[it.c] = it; });
@@ -1918,7 +1918,7 @@
   function ensureUSList(){
     if(USLIST) return Promise.resolve(USLIST);
     if(usPromise) return usPromise;
-    usPromise = fetchJSON('https://market-daily-9w6.pages.dev/data/us_list.json').then(function(j){
+    usPromise = fetchJSON('https://opkoers.pages.dev/data/us_list.json').then(function(j){
       USLIST = (j && j.stocks) ? j.stocks : [];
       UMAP = {};
       USLIST.forEach(function(it){ UMAP[it.c] = it; });
@@ -1989,11 +1989,11 @@
       return r.json();
     }, function(err){ if(timer) clearTimeout(timer); throw err; });
   }
-  function fetchUsRealtime(){ return fetchHotJSON('https://market-daily-9w6.pages.dev/api/us-realtime'); }
+  function fetchUsRealtime(){ return fetchHotJSON('https://opkoers.pages.dev/api/us-realtime'); }
   function fetchCnRealtime(codes){
-    return fetchHotJSON('https://market-daily-9w6.pages.dev/api/cn-realtime' + (codes ? '?codes=' + encodeURIComponent(codes) : ''));
+    return fetchHotJSON('https://opkoers.pages.dev/api/cn-realtime' + (codes ? '?codes=' + encodeURIComponent(codes) : ''));
   }
-  function fetchMacroRealtime(){ return fetchHotJSON('https://market-daily-9w6.pages.dev/api/macro-realtime'); }
+  function fetchMacroRealtime(){ return fetchHotJSON('https://opkoers.pages.dev/api/macro-realtime'); }
   function hotLabel(j){
     if(!j || !j.ok) return '';
     if(j.market_open){
@@ -2157,7 +2157,7 @@
     if(FULL[key]) return Promise.resolve(FULL[key]);
     if(PENDING[key]) return PENDING[key];
     var s = SYMS[key];
-    var p = fetchJSON('https://market-daily-9w6.pages.dev/api/kline?code=' + encodeURIComponent(s.code)).then(function(j){
+    var p = fetchJSON('https://opkoers.pages.dev/api/kline?code=' + encodeURIComponent(s.code)).then(function(j){
       FULL[key] = (j && j.data) ? j.data : [];
       if(j && j.name) SYMS[key].name = j.name;
       SYMS[key]._src = (j && j.source) ? j.source : null;
@@ -2396,7 +2396,7 @@
     var pk = key + ':60m';
     if(intraPending[pk]) return intraPending[pk];
     var code = (SYMS[key] && SYMS[key].code) || key;
-    intraPending[pk] = fetchJSON('https://market-daily-9w6.pages.dev/api/kline?code=' + encodeURIComponent(code) + '&intraday=1&interval=60m').then(function(j){
+    intraPending[pk] = fetchJSON('https://opkoers.pages.dev/api/kline?code=' + encodeURIComponent(code) + '&intraday=1&interval=60m').then(function(j){
       delete intraPending[pk];
       if(!j || !j.data || j.data.length < 10) throw new Error('empty');
       HOURLY[key] = j.data; return j.data;
@@ -2409,7 +2409,7 @@
     if(BARS[pk]) return Promise.resolve(BARS[pk]);
     if(intraPending[pk]) return intraPending[pk];
     var code = (SYMS[key] && SYMS[key].code) || key;
-    intraPending[pk] = fetchJSON('https://market-daily-9w6.pages.dev/api/kline?code=' + encodeURIComponent(code) +
+    intraPending[pk] = fetchJSON('https://opkoers.pages.dev/api/kline?code=' + encodeURIComponent(code) +
       '&intraday=1&interval=' + iv).then(function(j){
       delete intraPending[pk];
       if(!j || !j.data || j.data.length < 3) throw new Error('empty');
@@ -2833,7 +2833,7 @@
 
   /* ---------- 初始化：先元数据（秒开），再默认标的分片 ---------- */
   function boot(){
-    fetchJSON('https://market-daily-9w6.pages.dev/assets/data/index.json').then(function(idx){
+    fetchJSON('https://opkoers.pages.dev/assets/data/index.json').then(function(idx){
       DATA = idx || {};
       SYMS = DATA.symbols || {};
       renderMeta();
@@ -2861,7 +2861,7 @@
   function ensureHeatPeriods(){
     if(HEAT_PERIODS) return Promise.resolve(HEAT_PERIODS);
     if(heatPeriodsPromise) return heatPeriodsPromise;
-    heatPeriodsPromise = fetchJSON('https://market-daily-9w6.pages.dev/data/heat_periods.json').then(function(j){
+    heatPeriodsPromise = fetchJSON('https://opkoers.pages.dev/data/heat_periods.json').then(function(j){
       HEAT_PERIODS = j || {}; return HEAT_PERIODS;
     }, function(){ HEAT_PERIODS = {}; return HEAT_PERIODS; });
     return heatPeriodsPromise;
@@ -2947,7 +2947,7 @@
   function ensureMarketAll(){
     if(heatAllCache) return Promise.resolve(heatAllCache);
     if(heatAllPromise) return heatAllPromise;
-    heatAllPromise = fetchJSON('https://market-daily-9w6.pages.dev/data/market_all.json').then(function(j){
+    heatAllPromise = fetchJSON('https://opkoers.pages.dev/data/market_all.json').then(function(j){
       heatAllCache = j || null; return heatAllCache;
     }, function(){ heatAllCache = null; return null; });
     return heatAllPromise;
@@ -2955,7 +2955,7 @@
   function ensureHeatMeta(){
     if(HEAT_META) return Promise.resolve(HEAT_META);
     if(heatMetaPromise) return heatMetaPromise;
-    heatMetaPromise = fetchJSON('https://market-daily-9w6.pages.dev/data/heat_meta.json').then(function(j){
+    heatMetaPromise = fetchJSON('https://opkoers.pages.dev/data/heat_meta.json').then(function(j){
       HEAT_META = j || {}; return HEAT_META;
     }, function(){ HEAT_META = {}; return HEAT_META; });
     return heatMetaPromise;
@@ -3609,7 +3609,7 @@
       }).catch(function(){});
     } else if(dynKey){
       if(FULL[dynKey]){ renderHpChart(FULL[dynKey]); return; }
-      fetchJSON('https://market-daily-9w6.pages.dev/api/kline?code=' + encodeURIComponent(leaf.code)).then(function(j){
+      fetchJSON('https://opkoers.pages.dev/api/kline?code=' + encodeURIComponent(leaf.code)).then(function(j){
         FULL[dynKey] = (j && j.data) ? j.data : [];
         if(hpLeaf === leaf) renderHpChart(FULL[dynKey]);
       }).catch(function(){});
