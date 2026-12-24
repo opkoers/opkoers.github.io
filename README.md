@@ -1,8 +1,6 @@
 # Koers
 
-极简云端跨市场金融终端静态托管仓库。  
-Static publication repository for **Koers** — Minimalist Cloud Cross-Market Financial Terminal.
+Koers 跨市场金融行情静态前端仓库。
 
-- **Live Terminal:** https://opkoers.github.io/
-- **Organization:** https://github.com/opkoers
-- **Scope:** Global & domestic indices, metals, US equities, A-shares, K-line charts & heatmaps
+- **在线访问**：https://opkoers.github.io/
+- **所属组织**：https://github.com/opkoers
